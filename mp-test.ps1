@@ -1,8 +1,11 @@
 # Opens two game windows (host and client) on this PC to test multiplayer alone.
 #
+# It builds CoopTrade from this folder first and removes that copy from the game's mods folder afterwards,
+# so it doesn't stay next to the Steam Workshop version.
+#
 # Both run without Steam, so they use throwaway save folders (%APPDATA%\SlayTheSpire2\default\1 and \1000)
-# and your real saves aren't touched. Without Steam the game can't load Workshop mods, so they are copied
-# into the game's mods folder for the test and removed afterwards.
+# and your real saves aren't touched. Without Steam the game can't load Workshop mods, so the others are
+# copied into the game's mods folder for the test and removed afterwards.
 #
 #   .\mp-test.ps1            CoopTrade + BaseLib
 #   .\mp-test.ps1 -AllMods   CoopTrade + every Workshop mod you have enabled
@@ -21,6 +24,7 @@ $gameDir = Split-Path $modsDir.TrimEnd('\')
 $workshop = [IO.Path]::GetFullPath("$gameDir\..\..\workshop\content\2868840")
 $userDir = "$env:APPDATA\SlayTheSpire2"
 $tempMods = Join-Path $modsDir "_mptest"
+$localMod = Join-Path $modsDir "CoopTrade"
 
 $steamAccount = Get-ChildItem "$userDir\steam" -Directory |
     Sort-Object { (Get-Item "$($_.FullName)\settings.save").LastWriteTime } -Descending |
@@ -53,7 +57,9 @@ foreach ($id in $windows.Keys) {
     }
 }
 
-function Remove-TempMods { if (Test-Path $tempMods) { Remove-Item $tempMods -Recurse -Force } }
+function Remove-TestMods {
+    foreach ($dir in $tempMods, $localMod) { if (Test-Path $dir) { Remove-Item $dir -Recurse -Force } }
+}
 
 function Start-Game($name, $arguments) {
     $log = "$userDir\logs\mp-$name.log"
@@ -61,12 +67,18 @@ function Start-Game($name, $arguments) {
         -ArgumentList (@("--force-steam", "off", "--log-file", "`"$log`"") + $arguments)
 }
 
-Remove-TempMods
+# Starting without old files also shows a failed asset export, which only warns
+Remove-TestMods
 try {
+    dotnet publish CoopTrade.csproj
+    if ($LASTEXITCODE -ne 0) { throw "Build failed." }
+    if (-not (Test-Path "$localMod\CoopTrade.pck")) { throw "Asset export failed: no CoopTrade.pck." }
+
     $copied = @()
     foreach ($manifest in Get-ChildItem $workshop -Recurse -Filter *.json) {
         try { $id = (Get-Content $manifest.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).id } catch { continue }
-        if ($wanted -contains $id -and $copied -notcontains $id) {
+        # CoopTrade itself is the local build, a second copy would be a duplicate
+        if ($id -ne "CoopTrade" -and $wanted -contains $id -and $copied -notcontains $id) {
             New-Item -ItemType Directory -Force "$tempMods\$id" | Out-Null
             Copy-Item "$($manifest.DirectoryName)\*" "$tempMods\$id" -Recurse
             $copied += $id
@@ -83,6 +95,6 @@ try {
     $clientGame.WaitForExit()
 }
 finally {
-    Remove-TempMods
-    Write-Host "Temporary mod copies removed."
+    Remove-TestMods
+    Write-Host "Test copies removed from the mods folder."
 }

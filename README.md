@@ -87,7 +87,7 @@ Then run `dotnet publish`.
 
 ## Test multiplayer alone
 
-`.\mp-test.ps1` opens a host and a client window on one PC, using separate throwaway saves. Add `-AllMods` to include your other enabled Workshop mods.
+`.\mp-test.ps1` builds CoopTrade, opens a host and a client window on one PC using separate throwaway saves, and removes the build from `mods` afterwards. Add `-AllMods` to include your other enabled Workshop mods.
 
 ## Release
 
