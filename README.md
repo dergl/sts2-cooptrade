@@ -4,6 +4,23 @@ Slay the Spire 2 mod for trading with your co-op teammates. **In development.**
 
 A **Trade** button next to each teammate's health bar lets you send them gold or energy, offer them a potion, or propose a relic swap.
 
+## Install
+
+Everyone in the lobby has to do this.
+
+1. **Match the game version.** CoopTrade needs v0.115.0 or newer, and everyone needs the same version. If yours is older, try the beta: in Steam, right-click the game → Properties → Betas → choose `public-beta`.
+2. **Get BaseLib:** subscribe to [BaseLib on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127).
+3. **Download** `CoopTrade-….zip` from the [latest release](../../releases/latest). Take that file, not "Source code".
+4. **Find the game folder:** in Steam, right-click the game → Manage → Browse local files. Create a folder called `mods` there if there isn't one.
+5. **Extract** the zip into `mods`.
+6. **Start the game.** The first time you use mods, it asks "Load Mods?". Press **Load Mods**; the game closes, then start it again.
+
+CoopTrade is now listed under Settings → Mod Settings. In a multiplayer run, a **Trade** button appears next to each teammate's health bar.
+
+**Your progress:** modded games use separate save files. When you first play with mods, the game copies your progress over. From then on, modded and unmodded progress are separate.
+
+**Updating:** delete the old CoopTrade folder in `mods` and extract the new zip.
+
 ## Rules and exceptions
 
 The host sets all percentages and prices in the mod settings, and they apply to everyone.
@@ -46,15 +63,6 @@ Gold and energy arrive right away. **Potions and relic swaps need the other play
 A trade that's no longer possible when it goes through is cancelled, and nothing is taken. That happens if the gold, energy, potion or relic is gone by then.
 
 In combat, a trade made during the enemy turn goes through when the next turn starts. One still waiting when the fight ends is dropped.
-
-## Install
-
-1. Subscribe to [BaseLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127) on the Steam Workshop.
-2. Download the zip from the [latest release](../../releases/latest).
-3. Extract it into the game's `mods` folder, creating the folder if it's missing. To find the game: in Steam, right-click it → Manage → Browse local files.
-4. Start the game.
-
-Everyone in a lobby needs the same CoopTrade version and the same game version (currently v0.115.0).
 
 ## Build
 
