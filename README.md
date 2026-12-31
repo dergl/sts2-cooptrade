@@ -9,17 +9,24 @@ A **Trade** button next to each teammate's health bar lets you send them gold or
 Everyone in the lobby has to do this.
 
 1. **Match the game version.** CoopTrade needs v0.115.0 or newer, and everyone needs the same version. If yours is older, try the beta: in Steam, right-click the game → Properties → Betas → choose `public-beta`.
-2. **Get BaseLib:** subscribe to [BaseLib on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127).
-3. **Download** `CoopTrade-….zip` from the [latest release](../../releases/latest). Take that file, not "Source code".
-4. **Find the game folder:** in Steam, right-click the game → Manage → Browse local files. Create a folder called `mods` there if there isn't one.
-5. **Extract** the zip into `mods`.
-6. **Start the game.** The first time you use mods, it asks "Load Mods?". Press **Load Mods**; the game closes, then start it again.
+2. **Subscribe** to [CoopTrade on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867542512) and to [BaseLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127), which CoopTrade needs.
+3. **Start the game.** The first time you use mods, it asks "Load Mods?". Press **Load Mods**; the game closes, then start it again.
 
 CoopTrade is now listed under Settings → Mod Settings. In a multiplayer run, a **Trade** button appears next to each teammate's health bar.
 
+Steam installs updates for you. If you installed CoopTrade by hand before, delete its folder in `mods` first: two copies cause an error.
+
 **Your progress:** modded games use separate save files. When you first play with mods, the game copies your progress over. From then on, modded and unmodded progress are separate.
 
-**Updating:** delete the old CoopTrade folder in `mods` and extract the new zip.
+### Manual install (without the CoopTrade Workshop item)
+
+Use this instead of subscribing to CoopTrade. You still need BaseLib and the right game version.
+
+1. **Download** `CoopTrade-….zip` from the [latest release](../../releases/latest). Take that file, not "Source code".
+2. **Find the game folder:** in Steam, right-click the game → Manage → Browse local files. Create a folder called `mods` there if there isn't one.
+3. **Extract** the zip into `mods`.
+
+To update, delete the old CoopTrade folder in `mods` and extract the new zip.
 
 ## Rules and exceptions
 
