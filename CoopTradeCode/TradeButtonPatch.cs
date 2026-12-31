@@ -14,15 +14,10 @@ public static class TradeButtonPatch
         if (LocalContext.IsMe(__instance.Player)) return;
 
         // Added as the last child so it sits above the panel's own click area.
-        var button = new Button
-        {
-            Name = "CoopTradeButton",
-            Text = "Trade",
-            Size = new Vector2(56, 26),
-            FocusMode = Control.FocusModeEnum.None
-        };
-        button.AddThemeFontSizeOverride("font_size", 15);
-        button.Pressed += () => TradeWindow.Open(__instance.Player);
+        var size = new Vector2(84, 38);
+        var button = Ui.Plate("Trade", size, () => TradeWindow.Open(__instance.Player), 18);
+        button.Name = "CoopTradeButton";
+        button.Size = size;
         __instance.AddChild(button);
 
         // The health bar grows with max HP, so follow its right end.

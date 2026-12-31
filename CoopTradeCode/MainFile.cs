@@ -25,5 +25,8 @@ public partial class MainFile : Node
         harmony.PatchAll(assembly);
 
         BaseLib.Config.ModConfigRegistry.Register(ModId, new TradeConfig());
+
+        // The windows play the game's button sounds.
+        Ui.PlaySound = sound => MegaCrit.Sts2.Core.Commands.SfxCmd.Play(sound);
     }
 }
