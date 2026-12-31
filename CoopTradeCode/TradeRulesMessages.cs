@@ -3,15 +3,14 @@ using MegaCrit.Sts2.Core.Multiplayer.Serialization;
 
 namespace CoopTrade.CoopTradeCode;
 
-// A client asks the host which penalty applies, so the trade window can show it.
+// A client asks the host which rules apply, so the windows can show them.
 public class TradeRulesRequest : ICustomMessage
 {
     public bool ShouldBroadcast => false;
 
     public void HandleMessage(ulong senderId)
     {
-        if (GoldTrade.IsHost)
-            CustomMessageWrapper.Send(new TradeRules { lossPercent = GoldTrade.ConfiguredLossPercent });
+        if (Trade.IsHost) CustomMessageWrapper.Send(new TradeRulesReply { rules = Trade.Configured });
     }
 
     public void Serialize(PacketWriter writer) { }
@@ -20,22 +19,21 @@ public class TradeRulesRequest : ICustomMessage
 }
 
 // The host's answer.
-public class TradeRules : ICustomMessage
+public class TradeRulesReply : ICustomMessage
 {
-    public static int? HostLossPercent { get; set; }
-    public static event Action? Changed;
-
-    public int lossPercent;
+    public Rules rules;
 
     public bool ShouldBroadcast => false;
 
-    public void HandleMessage(ulong senderId)
+    public void HandleMessage(ulong senderId) => Trade.FromHost = rules;
+
+    public void Serialize(PacketWriter writer)
     {
-        HostLossPercent = lossPercent;
-        Changed?.Invoke();
+        writer.WriteInt(rules.GoldLossPercent);
+        writer.WriteInt(rules.PotionPrice);
+        writer.WriteInt(rules.EnergyLossPercent);
     }
 
-    public void Serialize(PacketWriter writer) => writer.WriteInt(lossPercent);
-
-    public void Deserialize(PacketReader reader) => lossPercent = reader.ReadInt();
+    public void Deserialize(PacketReader reader) =>
+        rules = new Rules(reader.ReadInt(), reader.ReadInt(), reader.ReadInt());
 }

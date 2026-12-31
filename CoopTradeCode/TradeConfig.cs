@@ -7,4 +7,10 @@ public class TradeConfig : SimpleModConfig
 {
     [ConfigSlider(0, 100, 5)]
     public static double GoldLossPercent { get; set; } = 20;
+
+    [ConfigSlider(0, 100, 5)]
+    public static double PotionGoldPrice { get; set; } = 20;
+
+    [ConfigSlider(0, 100, 5)]
+    public static double EnergyLossPercent { get; set; } = 50;
 }

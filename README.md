@@ -2,16 +2,50 @@
 
 Slay the Spire 2 mod for trading with your co-op teammates. **In development.**
 
-So far: a **Gold** button next to each teammate's panel sends them gold.
+A **Trade** button next to each teammate's health bar lets you send them gold or energy, offer them a potion, or propose a relic swap.
 
 ## Rules and exceptions
 
-- **Part of the gold is lost on the way:** 20% by default. The host sets the percentage in the mod settings, and it applies to everyone.
+The host sets all percentages and prices in the mod settings, and they apply to everyone.
+
+Gold and energy arrive right away. **Potions and relic swaps need the other player to accept** a popup at the right edge of the screen.
+
+### Gold
+
+- **Part of the gold is lost on the way:** 20% by default.
 - **The received amount is rounded down.** At 20%, sending 7 gold delivers 5. You can't send so little that nothing would arrive.
 - **Gifted gold doesn't count as "gaining gold"**, so it can't be farmed by passing it back and forth. Dragon Fruit gives no max HP, Bowler Hat adds no bonus, and modded effects of the same kind don't trigger either.
 - **Players who can't gain gold (Ectoplasm) can't receive any.**
-- **If you spend the gold before the send goes through,** the send is cancelled.
-- **In combat,** a send made during the enemy turn goes through when the next turn starts. A send still waiting when the fight ends is dropped, and you keep your gold.
+
+### Potions
+
+- **The receiver pays gold** when accepting: 20 by default.
+- The receiver needs **a free potion slot** and enough gold.
+- **Players who can't get potions (Sozu) can't receive any.**
+- The offer disappears if the potion is used or thrown away first.
+
+### Energy
+
+- **Only in combat.**
+- **Part of the energy is lost on the way:** 50% by default, so sending 2 delivers 1.
+- **The received amount is rounded down**, so at 50% you need at least 2 to send any.
+- You can't send energy to a teammate who **is down, has ended their turn, or can't gain energy**.
+
+### Relic swaps
+
+- One of your relics for one of theirs, **only outside combat**.
+- Swapped relics keep their counters.
+- **These relics can't be swapped:**
+  - relics that do something once when picked up (such as max HP or gold)
+  - starter, event, ancient and pet relics
+  - wax, melted, used-up and stackable relics
+- You can receive a relic you already have. You then own two copies.
+
+### Cancelled trades
+
+A trade that's no longer possible when it goes through is cancelled, and nothing is taken. That happens if the gold, energy, potion or relic is gone by then.
+
+In combat, a trade made during the enemy turn goes through when the next turn starts. One still waiting when the fight ends is dropped.
 
 ## Install
 

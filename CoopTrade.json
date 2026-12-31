@@ -2,7 +2,7 @@
   "id": "CoopTrade",
   "name": "CoopTrade",
   "author": "dergl",
-  "description": "Send gold to your co-op teammates with the Gold button next to their panel.\nPart of it is lost on the way (20 percent by default, set by the host). The received amount is rounded down.\nGifted gold does not count as gaining gold: no Dragon Fruit max HP, no Bowler Hat bonus, nor similar effects.\nPlayers who cannot gain gold (Ectoplasm) cannot receive it.\nThe send is cancelled if you spend the gold first, or if the fight ends while it is still waiting.",
+  "description": "Trade with co-op teammates using the Trade button next to their health bar. The host sets all amounts.\nGold: part is lost on the way (20 percent by default), rounded down for the receiver. Gifted gold does not count as gaining gold (no Dragon Fruit max HP, no Bowler Hat bonus, nor similar effects). Not possible with Ectoplasm.\nPotions: the receiver has to accept and pays gold (20 by default) and needs a free slot. Not possible with Sozu.\nEnergy: combat only, part is lost on the way (50 percent by default), rounded down. Not to a teammate who is down, has ended their turn or cannot gain energy.\nRelic swaps: outside combat, and the other player has to accept. Not for relics with a one-time pickup effect, nor starter, event, ancient, pet, wax, melted, used-up or stackable relics.\nA trade that is no longer possible when it goes through, or is still waiting when the fight ends, is cancelled and nothing is taken.",
   "version": "v0.1.0",
   "min_game_version": "0.115.0",
   "has_pck": true,

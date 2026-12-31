@@ -18,16 +18,16 @@ public class SendGoldAction(Player sender, ulong recipientId, int amount, int lo
     protected override async Task ExecuteAction()
     {
         var recipient = sender.RunState.GetPlayer(recipientId);
-        var received = GoldTrade.Received(amount, lossPercent);
 
-        // Gold may have been spent between clicking "Send" and now.
-        if (recipient == null || recipient == sender || amount <= 0 || amount > sender.Gold
-            || received <= 0 || !GoldTrade.CanReceive(recipient))
+        // Checked again here: gold may have been spent between clicking "Send" and now.
+        if (recipient == null || recipient == sender
+            || Trade.GoldProblem(sender, recipient, amount, lossPercent) != null)
         {
             Cancel();
             return;
         }
 
+        var received = Trade.GoldReceived(amount, lossPercent);
         await PlayerCmd.LoseGold(amount, sender);
 
         // Added directly instead of through PlayerCmd.GainGold, so gifts don't trigger relics like
@@ -60,7 +60,7 @@ public struct NetSendGoldAction : INetAction
     {
         // The host rebuilds each client's request here before passing it on to everyone,
         // so this replaces whatever penalty the sender had with the host's.
-        var loss = GoldTrade.IsHost ? GoldTrade.ConfiguredLossPercent : lossPercent;
+        var loss = Trade.IsHost ? Trade.Configured.GoldLossPercent : lossPercent;
         return new SendGoldAction(player, recipientId, amount, loss, inCombat);
     }
 
