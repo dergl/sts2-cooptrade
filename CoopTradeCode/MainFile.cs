@@ -23,5 +23,7 @@ public partial class MainFile : Node
         Harmony harmony = new(ModId);
 
         harmony.PatchAll(assembly);
+
+        BaseLib.Config.ModConfigRegistry.Register(ModId, new TradeConfig());
     }
 }

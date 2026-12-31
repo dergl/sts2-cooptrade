@@ -2,7 +2,7 @@
   "id": "CoopTrade",
   "name": "CoopTrade",
   "author": "dergl",
-  "description": "Trade gold, potions and more with your co-op teammates.",
+  "description": "Send gold to your co-op teammates with the Gold button next to their panel.\nPart of it is lost on the way (20 percent by default, set by the host). The received amount is rounded down.\nGifted gold does not count as gaining gold: no Dragon Fruit max HP, no Bowler Hat bonus, nor similar effects.\nPlayers who cannot gain gold (Ectoplasm) cannot receive it.\nThe send is cancelled if you spend the gold first, or if the fight ends while it is still waiting.",
   "version": "v0.1.0",
   "min_game_version": "0.115.0",
   "has_pck": true,

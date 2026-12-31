@@ -1,0 +1,10 @@
+using BaseLib.Config;
+
+namespace CoopTrade.CoopTradeCode;
+
+// Shown in the game's mod settings. In multiplayer only the host's values count.
+public class TradeConfig : SimpleModConfig
+{
+    [ConfigSlider(0, 100, 5)]
+    public static double GoldLossPercent { get; set; } = 20;
+}

@@ -1,0 +1,88 @@
+# Opens two game windows (host and client) on this PC to test multiplayer alone.
+#
+# Both run without Steam, so they use throwaway save folders (%APPDATA%\SlayTheSpire2\default\1 and \1000)
+# and your real saves aren't touched. Without Steam the game can't load Workshop mods, so they are copied
+# into the game's mods folder for the test and removed afterwards.
+#
+#   .\mp-test.ps1            CoopTrade + BaseLib
+#   .\mp-test.ps1 -AllMods   CoopTrade + every Workshop mod you have enabled
+#
+# Uses the game's undocumented developer switches, so a game update may break it.
+param([switch]$AllMods)
+
+$ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
+if (Get-Process SlayTheSpire2 -ErrorAction SilentlyContinue) { throw "Close the game first." }
+# Terminals opened before .NET was installed don't have it on the PATH yet
+if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) { $env:PATH += ";$env:ProgramFiles\dotnet" }
+
+$modsDir = [IO.Path]::GetFullPath((dotnet msbuild CoopTrade.csproj -getProperty:ModsPath))
+$gameDir = Split-Path $modsDir.TrimEnd('\')
+$workshop = [IO.Path]::GetFullPath("$gameDir\..\..\workshop\content\2868840")
+$userDir = "$env:APPDATA\SlayTheSpire2"
+$tempMods = Join-Path $modsDir "_mptest"
+
+$steamAccount = Get-ChildItem "$userDir\steam" -Directory |
+    Sort-Object { (Get-Item "$($_.FullName)\settings.save").LastWriteTime } -Descending |
+    Select-Object -First 1
+$settings = Get-Content "$($steamAccount.FullName)\settings.save" -Raw -Encoding UTF8 | ConvertFrom-Json
+
+# Which Workshop mods to copy
+$wanted = @("BaseLib")
+if ($AllMods) {
+    $wanted = @($settings.mod_settings.mod_list |
+        Where-Object { $_.is_enabled -and $_.source -eq "steam_workshop" } | ForEach-Object { $_.id })
+}
+
+# Prepare the two test accounts once: windowed side by side, mods accepted, your unlocks copied over.
+$windows = @{ 1 = 0; 1000 = 960 }
+foreach ($id in $windows.Keys) {
+    $account = "$userDir\default\$id"
+    if (Test-Path "$account\settings.save") { continue }
+    New-Item -ItemType Directory -Force "$account\modded\profile1\saves" | Out-Null
+
+    $copy = $settings | ConvertTo-Json -Depth 20 | ConvertFrom-Json
+    $copy.fullscreen = $false
+    $copy.window_size = @{ X = 960; Y = 540 }
+    $copy.window_position = @{ X = $windows[$id]; Y = 60 }
+    [IO.File]::WriteAllText("$account\settings.save", ($copy | ConvertTo-Json -Depth 20))
+
+    foreach ($file in "progress.save", "prefs.save") {
+        $source = "$($steamAccount.FullName)\modded\profile1\saves\$file"
+        if (Test-Path $source) { Copy-Item $source "$account\modded\profile1\saves\$file" }
+    }
+}
+
+function Remove-TempMods { if (Test-Path $tempMods) { Remove-Item $tempMods -Recurse -Force } }
+
+function Start-Game($name, $arguments) {
+    $log = "$userDir\logs\mp-$name.log"
+    Start-Process "$gameDir\SlayTheSpire2.exe" -WorkingDirectory $gameDir -PassThru `
+        -ArgumentList (@("--force-steam", "off", "--log-file", "`"$log`"") + $arguments)
+}
+
+Remove-TempMods
+try {
+    $copied = @()
+    foreach ($manifest in Get-ChildItem $workshop -Recurse -Filter *.json) {
+        try { $id = (Get-Content $manifest.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).id } catch { continue }
+        if ($wanted -contains $id -and $copied -notcontains $id) {
+            New-Item -ItemType Directory -Force "$tempMods\$id" | Out-Null
+            Copy-Item "$($manifest.DirectoryName)\*" "$tempMods\$id" -Recurse
+            $copied += $id
+        }
+    }
+    Write-Host "Test mods: CoopTrade, $($copied -join ', ')"
+
+    $hostGame = Start-Game "host" @("--fastmp", "host_standard")
+    Read-Host "Wait until the HOST window shows the character select, then press Enter here" | Out-Null
+    $clientGame = Start-Game "client" @("--fastmp", "join", "--clientId", "1000")
+
+    Write-Host "Close both game windows when you're done."
+    $hostGame.WaitForExit()
+    $clientGame.WaitForExit()
+}
+finally {
+    Remove-TempMods
+    Write-Host "Temporary mod copies removed."
+}
