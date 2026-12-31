@@ -1,0 +1,14 @@
+{
+  "id": "CoopTrade",
+  "name": "CoopTrade",
+  "author": "dergl",
+  "description": "Trade gold, potions and more with your co-op teammates.",
+  "version": "v0.1.0",
+  "min_game_version": "0.115.0",
+  "has_pck": true,
+  "has_dll": true,
+  "dependencies": [
+    {"id": "BaseLib", "min_version": "3.4.10"}
+  ],
+  "affects_gameplay": true
+}
