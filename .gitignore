@@ -19,3 +19,8 @@ Directory.Build.props
 # Rider
 .idea/
 *.sln.DotSettings.user
+
+# Built mod files for the Steam Workshop upload
+workshop/content/
+workshop/mod-uploader.log
+workshop/uploaded_content.txt

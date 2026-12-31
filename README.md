@@ -55,7 +55,7 @@ Gold and energy arrive right away. **Potions and relic swaps need the other play
 - **These relics can't be swapped:**
   - relics that do something once when picked up (such as max HP or gold)
   - starter, event, ancient and pet relics
-  - wax, melted, used-up and stackable relics
+  - wax, melted and used-up relics, and the Circlet
 - You can receive a relic you already have. You then own two copies.
 
 ### Cancelled trades

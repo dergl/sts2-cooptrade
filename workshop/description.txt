@@ -1,0 +1,26 @@
+[b]Trade with your co-op teammates.[/b] A Trade button next to each teammate's health bar lets you send them gold or energy, offer them a potion, or propose a relic swap.
+
+Everyone in the lobby needs this mod. The host sets all percentages and prices in the mod settings.
+
+[h2]Nothing is free[/h2]
+[list]
+[*][b]Gold:[/b] 20% is lost on the way. Gifted gold doesn't count as gaining gold.
+[*][b]Potions:[/b] the receiver has to accept, pays 20 gold and needs a free slot.
+[*][b]Energy:[/b] only in combat, and 50% is lost on the way (send 2, they get 1).
+[*][b]Relics:[/b] one for one, outside combat, and the other player has to accept.
+[/list]
+
+[h2]Exceptions[/h2]
+[list]
+[*]These relics can't be swapped: relics with a one-time pickup effect, and starter, event, ancient, pet, wax, melted and used-up relics, and the Circlet.
+[*]No gold for a player with Ectoplasm, no potions for a player with Sozu.
+[*]No energy for a teammate who is down, has ended their turn or can't gain energy.
+[*]A trade that's no longer possible when it goes through, or is still waiting when the fight ends, is cancelled and nothing is taken.
+[/list]
+
+[h2]Status[/h2]
+New and still in development. So far it has been tested with two game windows on one PC. Needs game version 0.115.0 or newer and BaseLib.
+
+If you installed CoopTrade from GitHub before, delete that copy from your mods folder.
+
+Source code and bug reports: [url=https://github.com/dergl/sts2-cooptrade]github.com/dergl/sts2-cooptrade[/url]
