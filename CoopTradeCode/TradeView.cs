@@ -5,7 +5,8 @@ namespace CoopTrade.CoopTradeCode;
 public enum TradeTab { Gold, Potions, Energy, Relics }
 
 // A potion or relic to pick. "Why" says why it can't be picked.
-public record struct TradeItem(Texture2D Icon, string Name, string? Why = null);
+// "Badge" is a short text in the corner.
+public record struct TradeItem(Texture2D Icon, string Name, string? Why = null, string? Badge = null);
 
 // What the trade window looks like. TradeWindow fills it with the game's state and acts on the buttons.
 public class TradeView
@@ -190,15 +191,16 @@ public class TradeView
     }
 
     public int SelectedPotion => _potions.Selected;
-    public int SelectedGive => _give.Selected;
-    public int SelectedTake => _take.Selected;
+    public List<int> SelectedGives => _give.Picked;
+    public List<int> SelectedTakes => _take.Picked;
 
     public void SetPotions(IReadOnlyList<TradeItem> potions) => _potions.Set(potions);
 
-    public void SetRelics(IReadOnlyList<TradeItem> mine, IReadOnlyList<TradeItem> theirs)
+    // "several" allows picking more than one relic on each side.
+    public void SetRelics(IReadOnlyList<TradeItem> mine, IReadOnlyList<TradeItem> theirs, bool several)
     {
-        _give.Set(mine);
-        _take.Set(theirs);
+        _give.Set(mine, several);
+        _take.Set(theirs, several);
     }
 
     public void SetEnergyChoices(IReadOnlyList<string> labels)
@@ -331,11 +333,16 @@ public class TradeView
         return theme;
     }
 
-    // A grid of potions or relics, of which one can be picked.
+    // A grid of potions or relics to pick from: one of them, or any number.
     private class ItemGrid
     {
         public Control Node { get; }
-        public int Selected { get; private set; } = -1;
+        public List<int> Picked => _tiles.GetChildren().Cast<Button>()
+            .Select((tile, index) => (tile, index))
+            .Where(t => t.tile.ButtonPressed)
+            .Select(t => t.index)
+            .ToList();
+        public int Selected => Picked is [var first, ..] ? first : -1;
 
         private readonly HFlowContainer _tiles = new()
         {
@@ -368,9 +375,9 @@ public class TradeView
         }
 
         // Rebuilds only when something changed, so that the choice and the mouse-over survive refreshes.
-        public void Set(IReadOnlyList<TradeItem> items)
+        public void Set(IReadOnlyList<TradeItem> items, bool several = false)
         {
-            var key = string.Join("|", items.Select(i => $"{i.Name}:{i.Why}"));
+            var key = $"{several}|" + string.Join("|", items.Select(i => $"{i.Name}:{i.Why}"));
             if (key == _key) return;
             _key = key;
 
@@ -379,19 +386,13 @@ public class TradeView
                 _tiles.RemoveChild(child);
                 child.QueueFree();
             }
-            Selected = -1;
 
-            var group = new ButtonGroup();
-            for (var i = 0; i < items.Count; i++)
+            var group = several ? null : new ButtonGroup();
+            foreach (var item in items)
             {
-                var index = i;
-                var item = items[i];
-                var tile = Ui.Tile(item.Icon, _size, () =>
-                {
-                    Selected = index;
-                    _picked();
-                });
+                var tile = Ui.Tile(item.Icon, _size, _picked);
                 tile.ButtonGroup = group;
+                if (item.Badge != null) tile.AddChild(Badge(item.Badge));
                 tile.TooltipText = item.Why == null ? item.Name : $"{item.Name}\n{item.Why}";
                 if (item.Why != null)
                 {
@@ -408,7 +409,17 @@ public class TradeView
             var tile = (Button)_tiles.GetChild(index);
             if (tile.Disabled) return;
             tile.ButtonPressed = true;
-            Selected = index;
+        }
+
+        private static Label Badge(string text)
+        {
+            var label = Ui.Text(text, 22, Ui.Gold, Ui.BoldFont);
+            label.HorizontalAlignment = HorizontalAlignment.Right;
+            label.VerticalAlignment = VerticalAlignment.Bottom;
+            Ui.Outline(label, new Color(0, 0, 0, 0.9f), 8);
+            Ui.Fill(label);
+            label.OffsetRight = -6;
+            return label;
         }
     }
 

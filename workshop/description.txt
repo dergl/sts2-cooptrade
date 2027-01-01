@@ -7,14 +7,15 @@ Everyone in the lobby needs this mod. The host sets all percentages and prices i
 [*][b]Gold:[/b] 20% is lost on the way. Gifted gold doesn't count as gaining gold.
 [*][b]Potions:[/b] the receiver has to accept, pays 20 gold and needs a free slot.
 [*][b]Energy:[/b] only in combat, and 50% is lost on the way (send 2, they get 1).
-[*][b]Relics:[/b] one for one, outside combat, and the other player has to accept.
+[*][b]Relics:[/b] outside combat, and the other player has to accept. Rarities have to match: a rare goes for a rare, 2 uncommons or 4 commons. Shop and event relics count as uncommon, the Fake Merchant's relics as common. The host can turn this off and allow any one relic for one.
 [/list]
 
 [h2]Exceptions[/h2]
 [list]
-[*]These relics can't be swapped: relics with a one-time pickup effect, and starter, event, ancient, pet, wax, melted and used-up relics, and the Circlet.
+[*]These relics can't be swapped: relics with a one-time pickup effect, and starter, ancient, pet, wax, melted and used-up relics, and the Circlet.
 [*]No gold for a player with Ectoplasm, no potions for a player with Sozu.
-[*]No energy for a teammate who is down, has ended their turn or can't gain energy.
+[*]A player who is down can't send or receive anything.
+[*]No energy for a teammate who has ended their turn or can't gain energy.
 [*]A trade that's no longer possible when it goes through, or is still waiting when the fight ends, is cancelled and nothing is taken.
 [/list]
 

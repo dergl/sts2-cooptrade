@@ -10,8 +10,8 @@ using MegaCrit.Sts2.Core.Multiplayer.Serialization;
 namespace CoopTrade.CoopTradeCode;
 
 // Run when a teammate accepts a relic swap.
-public class SwapRelicsAction(Player acceptor, ulong proposerId, RelicPick proposerPick, RelicPick acceptorPick)
-    : GameAction
+public class SwapRelicsAction(Player acceptor, ulong proposerId, IReadOnlyList<RelicPick> proposerPicks,
+    IReadOnlyList<RelicPick> acceptorPicks, bool matchRarity) : GameAction
 {
     public override ulong OwnerId => acceptor.NetId;
 
@@ -22,58 +22,70 @@ public class SwapRelicsAction(Player acceptor, ulong proposerId, RelicPick propo
         var proposer = acceptor.RunState.GetPlayer(proposerId);
 
         if (proposer == null || proposer == acceptor
-            || Trade.SwapProblem(proposer, proposerPick, acceptor, acceptorPick) != null)
+            || Trade.SwapProblem(proposer, proposerPicks, acceptor, acceptorPicks, matchRarity) != null)
         {
             Cancel();
             return;
         }
 
-        var theirs = Trade.OfferedRelic(proposer, proposerPick)!;
-        var mine = Trade.OfferedRelic(acceptor, acceptorPick)!;
+        var theirs = Trade.OfferedRelics(proposer, proposerPicks)!;
+        var mine = Trade.OfferedRelics(acceptor, acceptorPicks)!;
 
         // Copies keep each relic's saved state, such as counters.
-        var forAcceptor = RelicModel.FromSerializable(theirs.ToSerializable());
-        var forProposer = RelicModel.FromSerializable(mine.ToSerializable());
-        await RelicCmd.Replace(theirs, forProposer);
-        await RelicCmd.Replace(mine, forAcceptor);
+        var forAcceptor = theirs.Select(Copy).ToList();
+        var forProposer = mine.Select(Copy).ToList();
+        await Exchange(proposer, theirs, forProposer, proposerPicks.Min(p => p.Index));
+        await Exchange(acceptor, mine, forAcceptor, acceptorPicks.Min(p => p.Index));
 
         if (LocalContext.IsMe(proposer))
             OfferPopups.Notice($"{OfferPopups.PlayerName(acceptor.NetId)} accepted your relic swap");
     }
 
+    private static RelicModel Copy(RelicModel relic) => RelicModel.FromSerializable(relic.ToSerializable());
+
+    // The new relics take the place of the first one given away.
+    private static async Task Exchange(Player owner, List<RelicModel> gone, List<RelicModel> received, int index)
+    {
+        foreach (var relic in gone) await RelicCmd.Remove(relic);
+        foreach (var relic in received) await RelicCmd.Obtain(relic, owner, index++);
+    }
+
     public override INetAction ToNetAction() => new NetSwapRelicsAction
     {
         proposerId = proposerId,
-        proposerPick = proposerPick,
-        acceptorPick = acceptorPick
+        proposerPicks = [..proposerPicks],
+        acceptorPicks = [..acceptorPicks],
+        matchRarity = matchRarity
     };
 
     public override string ToString() =>
-        $"SwapRelicsAction {proposerId} {proposerPick} <-> {acceptor.NetId} {acceptorPick}";
+        $"SwapRelicsAction {proposerId} {string.Join(", ", proposerPicks)} <-> " +
+        $"{acceptor.NetId} {string.Join(", ", acceptorPicks)}";
 }
 
 public struct NetSwapRelicsAction : INetAction
 {
     public ulong proposerId;
-    public RelicPick proposerPick;
-    public RelicPick acceptorPick;
+    public List<RelicPick> proposerPicks;
+    public List<RelicPick> acceptorPicks;
+    public bool matchRarity;
 
     public GameAction ToGameAction(Player player) =>
-        new SwapRelicsAction(player, proposerId, proposerPick, acceptorPick);
+        new SwapRelicsAction(player, proposerId, proposerPicks, acceptorPicks, matchRarity);
 
     public void Serialize(PacketWriter writer)
     {
         writer.WriteULong(proposerId);
-        writer.WriteInt(proposerPick.Index);
-        writer.WriteString(proposerPick.Id);
-        writer.WriteInt(acceptorPick.Index);
-        writer.WriteString(acceptorPick.Id);
+        writer.WritePicks(proposerPicks);
+        writer.WritePicks(acceptorPicks);
+        writer.WriteBool(matchRarity);
     }
 
     public void Deserialize(PacketReader reader)
     {
         proposerId = reader.ReadULong();
-        proposerPick = new RelicPick(reader.ReadInt(), reader.ReadString());
-        acceptorPick = new RelicPick(reader.ReadInt(), reader.ReadString());
+        proposerPicks = reader.ReadPicks();
+        acceptorPicks = reader.ReadPicks();
+        matchRarity = reader.ReadBool();
     }
 }

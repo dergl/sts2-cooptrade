@@ -10,14 +10,11 @@ public class TradeOffer : ICustomMessage
 {
     public ulong to;
     public bool isPotion;
-    public int slot;          // where the sender has it: potion slot, or position in the relic bar
-    public string give = "";  // the potion or relic the sender gives
-    public int takeSlot;      // relic swaps only: the relic the sender wants back
-    public string take = "";
+    public int slot;          // potions only: the sender's potion slot
+    public string give = "";  // potions only: the potion
+    public List<RelicPick> gives = []; // relic swaps only: the relics the sender gives
+    public List<RelicPick> takes = []; // and those the sender wants back
     public ulong from;        // filled in on arrival
-
-    public RelicPick GiveRelic => new(slot, give);
-    public RelicPick TakeRelic => new(takeSlot, take);
 
     // Clients only talk to the host, which passes this on.
     public bool ShouldBroadcast => true;
@@ -35,8 +32,8 @@ public class TradeOffer : ICustomMessage
         writer.WriteBool(isPotion);
         writer.WriteInt(slot);
         writer.WriteString(give);
-        writer.WriteInt(takeSlot);
-        writer.WriteString(take);
+        writer.WritePicks(gives);
+        writer.WritePicks(takes);
     }
 
     public void Deserialize(PacketReader reader)
@@ -45,8 +42,8 @@ public class TradeOffer : ICustomMessage
         isPotion = reader.ReadBool();
         slot = reader.ReadInt();
         give = reader.ReadString();
-        takeSlot = reader.ReadInt();
-        take = reader.ReadString();
+        gives = reader.ReadPicks();
+        takes = reader.ReadPicks();
     }
 }
 

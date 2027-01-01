@@ -13,4 +13,7 @@ public class TradeConfig : SimpleModConfig
 
     [ConfigSlider(0, 100, 5)]
     public static double EnergyLossPercent { get; set; } = 50;
+
+    // Relic swaps have to be of equal worth, see Trade.RelicValue.
+    public static bool RelicRarityMatching { get; set; } = true;
 }

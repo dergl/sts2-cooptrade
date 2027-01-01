@@ -1,7 +1,7 @@
 {
   "title": "CoopTrade - trade with your teammates",
   "visibility": "public",
-  "changeNote": "New pictures.",
+  "changeNote": "v0.2.0: Relic rarity matching (on by default, the host can turn it off). Event relics can be swapped. Downed players can no longer trade. Everyone in the lobby needs this version.",
   "tags": ["Modifiers", "English"],
   "dependencies": [3737335127],
   "contentDescriptors": []

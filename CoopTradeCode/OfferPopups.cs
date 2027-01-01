@@ -2,6 +2,7 @@ using BaseLib.Abstracts;
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Platform;
 using MegaCrit.Sts2.Core.Runs;
@@ -48,7 +49,8 @@ public static class OfferPopups
         if (me == null || from == null || NRun.Instance == null) return;
 
         // The same offer made twice replaces the first popup.
-        var key = $"{offer.from} {offer.isPotion} {offer.slot} {offer.give} {offer.takeSlot} {offer.take}";
+        var key = $"{offer.from} {offer.isPotion} {offer.slot} {offer.give} " +
+            $"{string.Join(",", offer.gives)} / {string.Join(",", offer.takes)}";
         if (Open.TryGetValue(key, out var old) && GodotObject.IsInstanceValid(old)) old.QueueFree();
 
         var name = PlayerName(offer.from);
@@ -56,16 +58,16 @@ public static class OfferPopups
 
         void Accept()
         {
+            if (Trade.Current is not { } rules) return;
             if (offer.isPotion)
             {
-                if (Trade.Current is not { } rules) return;
                 RunManager.Instance.ActionQueueSynchronizer.RequestEnqueue(new AcceptPotionAction(
                     me, offer.from, offer.slot, offer.give, rules.PotionPrice, CombatManager.Instance.IsInProgress));
             }
             else
             {
-                RunManager.Instance.ActionQueueSynchronizer.RequestEnqueue(
-                    new SwapRelicsAction(me, offer.from, offer.GiveRelic, offer.TakeRelic));
+                RunManager.Instance.ActionQueueSynchronizer.RequestEnqueue(new SwapRelicsAction(
+                    me, offer.from, offer.gives, offer.takes, rules.RelicRarityMatching));
             }
             view.Root.QueueFree();
         }
@@ -84,12 +86,13 @@ public static class OfferPopups
         {
             if (Trade.OfferedPotion(from, offer.slot, offer.give) is { } offered) view.AddIcon(offered.Image);
         }
-        else if (Trade.OfferedRelic(from, offer.GiveRelic) is { } theirs
-            && Trade.OfferedRelic(me, offer.TakeRelic) is { } mine)
+        else if (Trade.OfferedRelics(from, offer.gives) is { } theirs
+            && Trade.OfferedRelics(me, offer.takes) is { } mine)
         {
-            view.AddIcon(mine.Icon);
+            var size = theirs.Count + mine.Count > 4 ? 52 : 76;
+            foreach (var relic in mine) view.AddIcon(relic.Icon, size);
             view.AddWord("for");
-            view.AddIcon(theirs.Icon);
+            foreach (var relic in theirs) view.AddIcon(relic.Icon, size);
         }
 
         void Refresh()
@@ -111,25 +114,31 @@ public static class OfferPopups
             }
             else
             {
-                var theirs = Trade.OfferedRelic(from, offer.GiveRelic);
-                var mine = Trade.OfferedRelic(me, offer.TakeRelic);
+                var theirs = Trade.OfferedRelics(from, offer.gives);
+                var mine = Trade.OfferedRelics(me, offer.takes);
                 if (theirs == null || mine == null)
                 {
                     view.Root.QueueFree();
                     return;
                 }
-                view.Set($"You give {mine.Title.GetFormattedText()} and get {theirs.Title.GetFormattedText()}",
-                    Trade.SwapProblem(from, offer.GiveRelic, me, offer.TakeRelic));
+                var text = $"You give {Names(mine)} and get {Names(theirs)}";
+                if (Trade.Current is { } rules)
+                    view.Set(text, Trade.SwapProblem(from, offer.gives, me, offer.takes, rules.RelicRarityMatching));
+                else
+                    view.Set(text, "Waiting for the host...");
             }
         }
 
-        // The potion price comes from the host.
-        if (offer.isPotion && !Trade.IsHost) CustomMessageWrapper.Send(new TradeRulesRequest());
+        // The potion price and the relic rules come from the host.
+        if (!Trade.IsHost) CustomMessageWrapper.Send(new TradeRulesRequest());
 
         Ui.KeepRefreshed(view.Root, Refresh);
         Stack().AddChild(view.Root);
         Refresh();
     }
+
+    private static string Names(IEnumerable<RelicModel> relics) =>
+        string.Join(", ", relics.Select(r => r.Title.GetFormattedText()));
 
     private static VBoxContainer Stack()
     {

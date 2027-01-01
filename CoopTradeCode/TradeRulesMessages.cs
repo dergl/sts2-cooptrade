@@ -32,8 +32,9 @@ public class TradeRulesReply : ICustomMessage
         writer.WriteInt(rules.GoldLossPercent);
         writer.WriteInt(rules.PotionPrice);
         writer.WriteInt(rules.EnergyLossPercent);
+        writer.WriteBool(rules.RelicRarityMatching);
     }
 
     public void Deserialize(PacketReader reader) =>
-        rules = new Rules(reader.ReadInt(), reader.ReadInt(), reader.ReadInt());
+        rules = new Rules(reader.ReadInt(), reader.ReadInt(), reader.ReadInt(), reader.ReadBool());
 }

@@ -1,14 +1,16 @@
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace CoopTrade.CoopTradeCode;
 
 // The host's settings, which apply to everyone.
-public record struct Rules(int GoldLossPercent, int PotionPrice, int EnergyLossPercent);
+public record struct Rules(int GoldLossPercent, int PotionPrice, int EnergyLossPercent, bool RelicRarityMatching);
 
 // One particular relic of a player: its position in their relic bar, and its ID as a check.
 public record struct RelicPick(int Index, string Id);
@@ -23,7 +25,8 @@ public static class Trade
     public static Rules Configured => new(
         Math.Clamp((int)Math.Round(TradeConfig.GoldLossPercent), 0, 100),
         Math.Max(0, (int)Math.Round(TradeConfig.PotionGoldPrice)),
-        Math.Clamp((int)Math.Round(TradeConfig.EnergyLossPercent), 0, 100));
+        Math.Clamp((int)Math.Round(TradeConfig.EnergyLossPercent), 0, 100),
+        TradeConfig.RelicRarityMatching);
 
     // What a client was last told by the host.
     public static Rules? FromHost { get; set; }
@@ -106,6 +109,29 @@ public static class Trade
         return relic?.Id.Entry == pick.Id ? relic : null;
     }
 
+    // All relics a side of a swap is about, or null if there are none, one is listed twice or one is gone.
+    public static List<RelicModel>? OfferedRelics(Player owner, IReadOnlyList<RelicPick> picks)
+    {
+        if (picks.Count == 0 || picks.Select(p => p.Index).Distinct().Count() != picks.Count) return null;
+        var relics = picks.Select(p => OfferedRelic(owner, p)).OfType<RelicModel>().ToList();
+        return relics.Count == picks.Count ? relics : null;
+    }
+
+    // What a relic is worth when rarities have to match. 0 for those that are never swapped.
+    public static int RelicValue(RelicModel relic) => relic switch
+    {
+        // The Fake Merchant's relics are event relics, but weak.
+        FakeAnchor or FakeBloodVial or FakeHappyFlower or FakeLeesWaffle or FakeMango or FakeMerchantsRug
+            or FakeOrichalcum or FakeSneckoEye or FakeStrikeDummy or FakeVenerableTeaSet => 1,
+        _ => relic.Rarity switch
+        {
+            RelicRarity.Common => 1,
+            RelicRarity.Uncommon or RelicRarity.Shop or RelicRarity.Event => 2,
+            RelicRarity.Rare => 4,
+            _ => 0
+        }
+    };
+
     public static string? RelicBlocked(RelicModel relic)
     {
         if (relic.IsUsedUp) return "Used up";
@@ -116,17 +142,25 @@ public static class Trade
         var onPickup = relic.GetType().GetMethod(nameof(RelicModel.AfterObtained), Type.EmptyTypes)!;
         if (relic.HasUponPickupEffect || onPickup.DeclaringType != typeof(RelicModel))
             return "Has a one-time effect";
-        // The game's own rule for its relic trading events
-        if (!relic.IsTradable) return "Starter, event, ancient and pet relics can't be swapped";
+        if (relic.SpawnsPets) return "Pet relics can't be swapped";
+        // Starter and ancient relics. The game's own trading events also leave out event relics.
+        if (RelicValue(relic) == 0) return "Starter and ancient relics can't be swapped";
         return null;
     }
 
-    public static string? SwapProblem(Player proposer, RelicPick proposerPick, Player acceptor, RelicPick acceptorPick)
+    // With matching, both sides have to be worth the same. Without it, it is one relic for one.
+    public static string? SwapProblem(Player proposer, IReadOnlyList<RelicPick> proposerPicks,
+        Player acceptor, IReadOnlyList<RelicPick> acceptorPicks, bool matchRarity)
     {
         if (CombatManager.Instance.IsInProgress) return "Only possible outside combat";
-        var theirs = OfferedRelic(proposer, proposerPick);
-        var mine = OfferedRelic(acceptor, acceptorPick);
+        var theirs = OfferedRelics(proposer, proposerPicks);
+        var mine = OfferedRelics(acceptor, acceptorPicks);
         if (theirs == null || mine == null) return "No longer available";
-        return RelicBlocked(theirs) ?? RelicBlocked(mine);
+        if (theirs.Concat(mine).Select(RelicBlocked).FirstOrDefault(why => why != null) is { } blocked)
+            return blocked;
+        if (!matchRarity)
+            return theirs.Count == 1 && mine.Count == 1 ? null : "Only one relic for one";
+        var (given, taken) = (theirs.Sum(RelicValue), mine.Sum(RelicValue));
+        return given == taken ? null : $"Points don't match: {given} for {taken}";
     }
 }

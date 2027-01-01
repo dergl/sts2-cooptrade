@@ -1,5 +1,6 @@
 {
   "COOPTRADE-GOLD_LOSS_PERCENT.title": "Gold lost when sending (%, host's value counts)",
   "COOPTRADE-POTION_GOLD_PRICE.title": "Gold the receiver pays for a potion (host's value counts)",
-  "COOPTRADE-ENERGY_LOSS_PERCENT.title": "Energy lost when sending (%, host's value counts)"
+  "COOPTRADE-ENERGY_LOSS_PERCENT.title": "Energy lost when sending (%, host's value counts)",
+  "COOPTRADE-RELIC_RARITY_MATCHING.title": "Relic rarity matching (host's value counts)"
 }

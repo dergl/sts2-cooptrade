@@ -30,7 +30,7 @@ To update, delete the old CoopTrade folder in `mods` and extract the new zip.
 
 ## Rules and exceptions
 
-The host sets all percentages and prices in the mod settings, and they apply to everyone.
+The host sets all percentages, prices and the relic rule in the mod settings, and they apply to everyone.
 
 Gold and energy arrive right away. **Potions and relic swaps need the other player to accept** a popup at the right edge of the screen.
 
@@ -59,11 +59,21 @@ Gold and energy arrive right away. **Potions and relic swaps need the other play
 
 ### Relic swaps
 
-- One of your relics for one of theirs, **only outside combat**.
+- Your relics for theirs, **only outside combat**.
+- **Rarity matching** is on by default. Relics are worth points, and both sides must be equal:
+
+  | Rarity | Points |
+  |---|---|
+  | Common, and the Fake Merchant's relics | 1 |
+  | Uncommon, shop, other events | 2 |
+  | Rare | 4 |
+
+  So a rare goes for a rare, 2 uncommons or 4 commons (or 1 uncommon and 2 commons). An uncommon goes for an uncommon or 2 commons.
+- With rarity matching off, it is one relic for one, of any rarity.
 - Swapped relics keep their counters.
 - **These relics can't be swapped:**
   - relics that do something once when picked up (such as max HP or gold)
-  - starter, event, ancient and pet relics
+  - starter, ancient and pet relics
   - wax, melted and used-up relics, and the Circlet
 - You can receive a relic you already have. You then own two copies.
 

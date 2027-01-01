@@ -18,7 +18,7 @@ public static class PopupView
     {
         public PanelContainer Root { get; }
 
-        private readonly HBoxContainer _icons = Ui.Row(16);
+        private readonly HFlowContainer _icons = new() { Alignment = FlowContainer.AlignmentMode.Center };
         private readonly Label _text = Ui.Text("", 23);
         private readonly Label _problem = Ui.Text("", 21, Ui.Red);
         private readonly Ui.Ribbon _accept;
@@ -27,6 +27,7 @@ public static class PopupView
         {
             Root = Framed(out var box);
             box.AddChild(Ui.Heading(title, 26));
+            _icons.AddThemeConstantOverride("h_separation", 12);
             box.AddChild(_icons);
             box.AddChild(_text);
             box.AddChild(_problem);
@@ -39,7 +40,7 @@ public static class PopupView
         }
 
         // The pictures of what is offered, with a word in between for swaps.
-        public void AddIcon(Texture2D icon) => _icons.AddChild(Ui.Icon(icon, 76));
+        public void AddIcon(Texture2D icon, int size = 76) => _icons.AddChild(Ui.Icon(icon, size));
 
         public void AddWord(string word)
         {

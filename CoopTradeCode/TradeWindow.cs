@@ -38,7 +38,8 @@ public static class TradeWindow
             view.SetTabEnabled(TradeTab.Relics, !inCombat, "Only outside combat");
             view.SetGoldMax(me.Gold);
             ShowPotions();
-            view.SetRelics(RelicItems(me), RelicItems(other));
+            var matching = Trade.Current?.RelicRarityMatching ?? false;
+            view.SetRelics(RelicItems(me, matching), RelicItems(other, matching), matching);
 
             var confirm = view.Tab is TradeTab.Gold or TradeTab.Energy ? "Send" : "Offer";
             if (Trade.Current is not { } rules)
@@ -53,7 +54,7 @@ public static class TradeWindow
                 TradeTab.Gold => ShowGold(rules.GoldLossPercent),
                 TradeTab.Potions => ShowPotionOutcome(rules.PotionPrice),
                 TradeTab.Energy => ShowEnergy(rules.EnergyLossPercent),
-                _ => ShowRelicOutcome()
+                _ => ShowRelicOutcome(rules.RelicRarityMatching)
             };
             view.SetConfirm(confirm, possible);
         }
@@ -128,18 +129,23 @@ public static class TradeWindow
             return problem == null;
         }
 
-        bool ShowRelicOutcome()
+        bool ShowRelicOutcome(bool matching)
         {
-            view.SetHeader("One of yours for one of theirs");
-            if (view.SelectedGive < 0 || view.SelectedTake < 0)
+            view.SetHeader(matching ? "Equal points: common 1, uncommon 2, rare 4" : "One of yours for one of theirs");
+            var give = Picks(me, view.SelectedGives);
+            var take = Picks(other, view.SelectedTakes);
+            if (give.Count == 0 || take.Count == 0)
             {
-                view.SetOutcome("", "Pick one relic in each group", false);
+                var note = matching
+                    ? $"You give {Worth(me, give)} points and get {Worth(other, take)}"
+                    : "Pick one relic in each group";
+                view.SetOutcome("", note, false);
                 return false;
             }
-            var give = Pick(me, view.SelectedGive);
-            var take = Pick(other, view.SelectedTake);
-            var problem = Trade.SwapProblem(me, give, other, take);
-            view.SetOutcome(problem ?? $"{Title(me, give)} for {Title(other, take)}",
+            var problem = Trade.SwapProblem(me, give, other, take, matching);
+            view.SetOutcome(problem ?? (give.Count == 1 && take.Count == 1
+                    ? $"{Title(me, give[0])} for {Title(other, take[0])}"
+                    : $"{Count(give.Count)} for {Count(take.Count)}"),
                 $"{name} has to accept", problem != null);
             return problem == null;
         }
@@ -164,11 +170,13 @@ public static class TradeWindow
                     OfferPopups.Send(new TradeOffer
                         { to = other.NetId, isPotion = true, slot = slot, give = potion.Id.Entry });
                     break;
-                case TradeTab.Relics when view.SelectedGive >= 0 && view.SelectedTake >= 0:
-                    var give = Pick(me, view.SelectedGive);
-                    var take = Pick(other, view.SelectedTake);
+                case TradeTab.Relics when view.SelectedGives.Count > 0 && view.SelectedTakes.Count > 0:
                     OfferPopups.Send(new TradeOffer
-                        { to = other.NetId, slot = give.Index, give = give.Id, takeSlot = take.Index, take = take.Id });
+                    {
+                        to = other.NetId,
+                        gives = Picks(me, view.SelectedGives),
+                        takes = Picks(other, view.SelectedTakes)
+                    });
                     break;
                 default:
                     return;
@@ -192,12 +200,26 @@ public static class TradeWindow
         view.GoldAmount = Math.Min(50, me.Gold);
     }
 
-    private static List<TradeItem> RelicItems(Player owner) => owner.Relics
-        .Select(r => new TradeItem(r.Icon, r.Title.GetFormattedText(), Trade.RelicBlocked(r)))
+    // With matching, each relic that can be swapped shows what it is worth.
+    private static List<TradeItem> RelicItems(Player owner, bool matching) => owner.Relics
+        .Select(r =>
+        {
+            var why = Trade.RelicBlocked(r);
+            var title = r.Title.GetFormattedText();
+            if (!matching || why != null) return new TradeItem(r.Icon, title, why);
+            var value = Trade.RelicValue(r);
+            return new TradeItem(r.Icon, $"{title} ({(value == 1 ? "1 point" : $"{value} points")})", null, $"{value}");
+        })
         .ToList();
 
     // The relics are shown in the order of the relic bar, so the position picked is the position there.
-    private static RelicPick Pick(Player owner, int index) => new(index, owner.Relics[index].Id.Entry);
+    private static List<RelicPick> Picks(Player owner, IEnumerable<int> indices) =>
+        indices.Select(i => new RelicPick(i, owner.Relics[i].Id.Entry)).ToList();
+
+    private static int Worth(Player owner, IEnumerable<RelicPick> picks) =>
+        picks.Sum(p => Trade.RelicValue(owner.Relics[p.Index]));
+
+    private static string Count(int relics) => relics == 1 ? "1 relic" : $"{relics} relics";
 
     private static string Title(Player owner, RelicPick pick) =>
         Trade.OfferedRelic(owner, pick)!.Title.GetFormattedText();
