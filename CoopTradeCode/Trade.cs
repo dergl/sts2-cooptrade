@@ -31,12 +31,19 @@ public static class Trade
     // Null on a client that is still waiting for the host's answer.
     public static Rules? Current => IsHost ? Configured : FromHost;
 
+    // A downed player (a ghost, with Ghost Mode) can neither give nor get anything. Worded for the sender.
+    private static string? DownProblem(Player sender, Player recipient) =>
+        sender.Creature.IsDead ? "You are down"
+        : recipient.Creature.IsDead ? "They are down"
+        : null;
+
     // Gold
 
     public static int GoldReceived(int amount, int lossPercent) => amount * (100 - lossPercent) / 100;
 
     public static string? GoldProblem(Player sender, Player recipient, int amount, int lossPercent)
     {
+        if (DownProblem(sender, recipient) is { } down) return down;
         // Ectoplasm and anything like it
         if (Hook.ModifyGoldGained(recipient.RunState, recipient.Creature.CombatState, 1m, recipient, out _) <= 0m)
             return "They can't gain gold";
@@ -57,6 +64,7 @@ public static class Trade
     // Worded neutrally: both the giver and the receiver get to see these.
     public static string? PotionProblem(Player receiver, PotionModel potion, int price)
     {
+        if (potion.Owner.Creature.IsDead || receiver.Creature.IsDead) return "Not while someone is down";
         // Sozu and anything like it
         if (!Hook.ShouldProcurePotion(receiver.RunState, receiver.Creature.CombatState, potion, receiver))
             return "Potions can't be received";
@@ -79,7 +87,7 @@ public static class Trade
         if (!CombatManager.Instance.IsInProgress || combat == null
             || sender.PlayerCombatState == null || recipient.PlayerCombatState == null)
             return "Only possible in combat";
-        if (recipient.Creature.IsDead) return "They are down";
+        if (DownProblem(sender, recipient) is { } down) return down;
         // It would be wasted: energy is refilled at the start of the next turn.
         if (CombatManager.Instance.IsPlayerReadyToEndTurn(recipient)) return "They have ended their turn";
         var received = EnergyReceived(amount, lossPercent);

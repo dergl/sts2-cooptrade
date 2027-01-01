@@ -34,6 +34,8 @@ The host sets all percentages and prices in the mod settings, and they apply to 
 
 Gold and energy arrive right away. **Potions and relic swaps need the other player to accept** a popup at the right edge of the screen.
 
+**A player who is down** can't send or receive anything until they are back.
+
 ### Gold
 
 - **Part of the gold is lost on the way:** 20% by default.
@@ -53,7 +55,7 @@ Gold and energy arrive right away. **Potions and relic swaps need the other play
 - **Only in combat.**
 - **Part of the energy is lost on the way:** 50% by default, so sending 2 delivers 1.
 - **The received amount is rounded down**, so at 50% you need at least 2 to send any.
-- You can't send energy to a teammate who **is down, has ended their turn, or can't gain energy**.
+- You can't send energy to a teammate who **has ended their turn or can't gain energy**.
 
 ### Relic swaps
 
